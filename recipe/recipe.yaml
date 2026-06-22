@@ -1,16 +1,18 @@
-{% set name = "gds-swig" %}
-{% set version = "3.0.1" %}
+schema_version: 1
 
-# dependencies
-{% set gds_base_version = "3.0.1" %}
-{% set gds_frameio_version = "3.0.1" %}
+context:
+  name: gds-swig
+  version: 3.0.1
+  # dependencies
+  gds_base_version: 3.0.1
+  gds_frameio_version: 3.0.1
 
-package:
-  name: {{ name|lower }}
-  version: {{ version }}
+recipe:
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
-  url: https://software.igwn.org/sources/source/{{ name }}-{{ version }}.tar.gz
+  url: https://software.igwn.org/sources/source/${{ name }}-${{ version }}.tar.gz
   sha256: 9a5c3195d0ec94a2d1773723aab54305c26d12e585410d2eefa16d1736cc8098
   patches:
     # to update the patches for a new release:
@@ -31,7 +33,6 @@ source:
     #     cp /path/to/git/gds/swig-patches/*.patch recipe/patches/
     #     git add recipe/patches/*.patch
     #     <update-this-file-as-required>
-
     # hack fix for https://git.ligo.org/gds/gds/-/issues/185
     - patches/0001-swig-disable-multi-module-support.patch
     # backport https://git.ligo.org/gds/gds/-/merge_requests/298
@@ -39,15 +40,19 @@ source:
 
 build:
   number: 3
-  skip: true  # [win]
+  skip:
+    - win
 
 outputs:
-  - name: python-gds
-    script: build-pygds.sh
+  - package:
+      name: python-gds
+    build:
+      script:
+        file: build-pygds.sh
     requirements:
       build:
-        - {{ compiler('cxx') }}
-        - {{ stdlib("c") }}
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
         - make
         - pkg-config
         - swig >=2.0.11
@@ -55,38 +60,32 @@ outputs:
         - autoconf
         - automake
       host:
-        - gds-base >={{ gds_base_version }}
-        - gds-frameio-base >={{ gds_frameio_version }}
+        - gds-base >=${{ gds_base_version }}
+        - gds-frameio-base >=${{ gds_frameio_version }}
         - libboost-headers
         - numpy
         - python
       run:
-        - gds-base >={{ gds_base_version }}
-        - gds-frameio-base >={{ gds_frameio_version }}
-        - numpy
         - python
-    test:
-      imports:
-        - numpy
-        - gds.pygdsdata
-        - gds.pygdsio
-        - gds.pygdssigp
+    tests:
+      - python:
+          imports:
+            - numpy
+            - gds.pygdsdata
+            - gds.pygdsio
+            - gds.pygdssigp
     about:
-      home: http://www.lsc-group.phys.uwm.edu/daswg/projects/dmt.html
-      dev_url: https://git.ligo.org/gds/gds.git
-      license: GPL-2.0-or-later
-      license_file: COPYING
       summary: Python wrappers for GDS classes
       description: |
         Python wrappers of some of the most useful GDS classes
 
 about:
-  home: http://www.lsc-group.phys.uwm.edu/daswg/projects/dmt.html
-  dev_url: https://git.ligo.org/gds/gds.git
   license: GPL-2.0-or-later
   license_file: COPYING
   summary: SWIG bindings for GDS
   description: Global diagnostics software SWIG bindings
+  homepage: http://www.lsc-group.phys.uwm.edu/daswg/projects/dmt.html
+  repository: https://git.ligo.org/gds/gds.git
 
 extra:
   recipe-maintainers:
